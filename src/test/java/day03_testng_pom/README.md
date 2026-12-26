@@ -11,16 +11,16 @@ By the end of Day 3, students move beyond `public static void main(String[] args
 | Slide #(s) | Sub-topic | File | DemoQA URL | Live Demo Command |
 | :--- | :--- | :--- | :--- | :--- |
 | 37–38 | Day 3 Schedule & Why TestNG vs `main()` | *(Discussion / Concepts)* | https://demoqa.com/ | — |
-| 39 | TestNG 9-Annotation Execution Lifecycle | [`s01_lifecycle/TestngLifecycleDemoTest.java`](s01_lifecycle/TestngLifecycleDemoTest.java) | N/A (lifecycle console trace) | `mvn test -Dtest=day03_testng_pom.s01_lifecycle.TestngLifecycleDemoTest` |
-| 40 | Hard `Assert` vs `SoftAssert` | [`s02_assertions/TextBoxAssertTest.java`](s02_assertions/TextBoxAssertTest.java) | https://demoqa.com/text-box | `mvn test -Dtest=day03_testng_pom.s02_assertions.TextBoxAssertTest` |
-| 41 | Data-Driven Testing with `@DataProvider` | [`s03_dataprovider/DemoQALoginTest.java`](s03_dataprovider/DemoQALoginTest.java) | https://demoqa.com/login | `mvn test -Dtest=day03_testng_pom.s03_dataprovider.DemoQALoginTest` |
+| 39 | TestNG 9-Annotation Execution Lifecycle | [`s01_lifecycle/TestngLifecycleDemoTest.java`](s01_lifecycle/TestngLifecycleDemoTest.java) | N/A (lifecycle console trace) | `mvn test "-Dtest=day03_testng_pom.s01_lifecycle.TestngLifecycleDemoTest"` |
+| 40 | Hard `Assert` vs `SoftAssert` | [`s02_assertions/TextBoxAssertTest.java`](s02_assertions/TextBoxAssertTest.java) | https://demoqa.com/text-box | `mvn test "-Dtest=day03_testng_pom.s02_assertions.TextBoxAssertTest"` |
+| 41 | Data-Driven Testing with `@DataProvider` | [`s03_dataprovider/DemoQALoginTest.java`](s03_dataprovider/DemoQALoginTest.java) | https://demoqa.com/login | `mvn test "-Dtest=day03_testng_pom.s03_dataprovider.DemoQALoginTest"` |
 | 42 | Parallel Suite XML (`parallel="methods"`) | [`../../resources/testng.xml`](../../resources/testng.xml) | https://demoqa.com/ | `mvn test -Ptestng-suite` |
 | 43 | Thread-Safe `ThreadLocal<WebDriver>` Factory | [`../../../main/java/factory/DriverFactory.java`](../../../main/java/factory/DriverFactory.java) | https://demoqa.com/ | Used by Day 3–5 tests |
 | 44 | Page Object Model (POM) Architecture | *(Architecture rules — no `By` in tests, no `Assert` in pages)* | https://demoqa.com/ | — |
 | 45 | Shared Helpers (`BasePage`) | [`../../../main/java/pages/BasePage.java`](../../../main/java/pages/BasePage.java) | https://demoqa.com/ | Extended by all Page Objects |
 | 46 | Page Object Encapsulation (`LoginPage`) | [`../../../main/java/pages/LoginPage.java`](../../../main/java/pages/LoginPage.java) | https://demoqa.com/login | Used by `Day3LoginTest` |
-| 47 | Clean POM Test (`Day3LoginTest`) | [`s04_pom/Day3LoginTest.java`](s04_pom/Day3LoginTest.java) | https://demoqa.com/login | `mvn test -Dtest=day03_testng_pom.s04_pom.Day3LoginTest` |
-| 48 | Reports & Structured Logging (SLF4J + `Reporter.log`) | [`s05_reporting/ReportingAndLoggingDemoTest.java`](s05_reporting/ReportingAndLoggingDemoTest.java) | https://demoqa.com/login | `mvn test -Dtest=day03_testng_pom.s05_reporting.ReportingAndLoggingDemoTest` |
+| 47 | Clean POM Test (`Day3LoginTest`) | [`s04_pom/Day3LoginTest.java`](s04_pom/Day3LoginTest.java) | https://demoqa.com/login | `mvn test "-Dtest=day03_testng_pom.s04_pom.Day3LoginTest"` |
+| 48 | Reports & Structured Logging (SLF4J + `Reporter.log`) | [`s05_reporting/ReportingAndLoggingDemoTest.java`](s05_reporting/ReportingAndLoggingDemoTest.java) | https://demoqa.com/login | `mvn test "-Dtest=day03_testng_pom.s05_reporting.ReportingAndLoggingDemoTest"` |
 | 49 | Student Lab: `TextBoxPage` + `Day3TextBoxTest` | [`../../../main/java/pages/TextBoxPage.java`](../../../main/java/pages/TextBoxPage.java) & [`s06_lab/Day3TextBoxTest.java`](s06_lab/Day3TextBoxTest.java) | https://demoqa.com/text-box | `mvn test -Ptestng-suite` |
 
 > **Headless CI Mode:** Append `-Dheadless=true` to any command above (e.g., `mvn test -Ptestng-suite -Dheadless=true`).
@@ -36,12 +36,12 @@ mvn test -Ptestng-suite
 # Run parallel suite headless (CI mode)
 mvn test -Ptestng-suite -Dheadless=true
 
-# Run a single demo class
-mvn test -Dtest=day03_testng_pom.s01_lifecycle.TestngLifecycleDemoTest
+# Run a single demo class (quote dotted -Dtest=... values in Windows PowerShell)
+mvn test "-Dtest=day03_testng_pom.s01_lifecycle.TestngLifecycleDemoTest"
 
 # Exercise the valid-login row in DemoQALoginTest (requires a registered DemoQA account)
 $env:DEMOQA_USER="your_user"; $env:DEMOQA_PASS="Demo@1234"
-mvn test -Dtest=day03_testng_pom.s03_dataprovider.DemoQALoginTest
+mvn test "-Dtest=day03_testng_pom.s03_dataprovider.DemoQALoginTest"
 ```
 
 ### Generated TestNG Reports

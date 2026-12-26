@@ -19,21 +19,23 @@ import pages.LoginPage;
  */
 public class LoginSteps {
 
-    private final LoginPage loginPage = new LoginPage(DriverFactory.getDriver());
+    private LoginPage loginPage() {
+        return new LoginPage(DriverFactory.getDriver());
+    }
 
     @Given("the user is on the DemoQA login page")
     public void openLogin() {
-        loginPage.open();
+        loginPage().open();
     }
 
     @When("the user logs in with {string} and {string}")
     public void login(String user, String pass) {
-        loginPage.loginAs(user, pass);
+        loginPage().loginAs(user, pass);
     }
 
     @Then("the login error {string} should be visible")
     public void verifyError(String expected) {
-        String actualError = loginPage.getErrorText();
+        String actualError = loginPage().getErrorText();
         Assert.assertTrue(
                 actualError.contains(expected),
                 "Expected error message to contain [" + expected + "] but was [" + actualError + "]"

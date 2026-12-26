@@ -45,18 +45,21 @@ public class Day2RadioCheckboxTest {
             boolean radioSelected = driver.findElement(By.id("yesRadio")).isSelected();
             System.out.println("Radio #yesRadio selected: " + radioSelected);
 
-            // --- Part 2: Checkbox ---
+            // --- Part 2: Checkbox (DemoQA now uses rc-tree with role="checkbox") ---
+            // (Older DemoQA versions used label[for='tree-node-home'] + #tree-node-home)
             driver.get(CHECKBOX_URL);
 
-            // Click the Home checkbox <label>
-            WebElement homeLabel = wait.until(
-                    ExpectedConditions.elementToBeClickable(By.cssSelector("label[for='tree-node-home']")));
-            js.executeScript("arguments[0].scrollIntoView({block:'center'});", homeLabel);
-            homeLabel.click();
+            By homeCheckboxLocator = By.cssSelector("span.rc-tree-checkbox[aria-label='Select Home']");
+            WebElement homeCheckbox = wait.until(
+                    ExpectedConditions.elementToBeClickable(homeCheckboxLocator));
+            js.executeScript("arguments[0].scrollIntoView({block:'center'});", homeCheckbox);
+            homeCheckbox.click();
 
-            // Verify selection state on the underlying <input id='tree-node-home'>
-            boolean checkboxSelected = driver.findElement(By.id("tree-node-home")).isSelected();
-            System.out.println("Checkbox #tree-node-home selected: " + checkboxSelected);
+            // Verify selection state via aria-checked on the rc-tree checkbox
+            String ariaChecked = wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(homeCheckboxLocator))
+                    .getDomAttribute("aria-checked");
+            System.out.println("Checkbox 'Select Home' aria-checked: " + ariaChecked);
         } finally {
             driver.quit();
         }

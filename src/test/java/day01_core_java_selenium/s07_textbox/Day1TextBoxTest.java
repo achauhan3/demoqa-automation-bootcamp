@@ -28,8 +28,10 @@ public class Day1TextBoxTest {
             driver.manage().window().maximize();
             driver.get(ConfigReader.get("base.url") + "/text-box");
 
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
             Map<String, String> user = TestDataHelper.getTextBoxUser();
-            driver.findElement(By.id("userName")).sendKeys(user.get("name"));
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("userName")))
+                    .sendKeys(user.get("name"));
             driver.findElement(By.id("userEmail")).sendKeys(user.get("email"));
             driver.findElement(By.id("currentAddress")).sendKeys(user.get("currentAddr"));
             // permanentAddress is left for the Day 1 Student Lab (Slide 19 — s09_lab/Day1TextBoxLab.java)
@@ -40,7 +42,6 @@ public class Day1TextBoxTest {
                     "arguments[0].scrollIntoView({block:'center'});", submit);
             submit.click();
 
-            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
             WebElement output = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("output")));
             System.out.println("=== Submitted Output ===");
             System.out.println(output.getText());

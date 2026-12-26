@@ -32,7 +32,7 @@ public class CssSelectorsDemo {
             // 1. ID matching: tag#id
             WebElement fullNameById = wait.until(
                     ExpectedConditions.visibilityOfElementLocated(By.cssSelector("input#userName")));
-            System.out.println("input#userName placeholder: " + fullNameById.getAttribute("placeholder"));
+            System.out.println("input#userName placeholder: " + fullNameById.getDomAttribute("placeholder"));
 
             // 2. Class matching: tag.className
             WebElement submitByClass = driver.findElement(By.cssSelector("button.btn-primary"));
@@ -52,13 +52,18 @@ public class CssSelectorsDemo {
 
             WebElement directDescendant = driver.findElement(
                     By.cssSelector("div#userName-wrapper > div > input"));
-            System.out.println("Direct descendant value: " + directDescendant.getAttribute("value"));
+            System.out.println("Direct descendant value: " + directDescendant.getDomProperty("value"));
 
             // 6. Substring starts-with (^=): tag[attr^='prefix']
             WebElement submitByPrefix = driver.findElement(By.cssSelector("button[id^='sub']"));
-            ((JavascriptExecutor) driver).executeScript(
-                    "arguments[0].scrollIntoView({block:'center'});", submitByPrefix);
-            submitByPrefix.click();
+            JavascriptExecutor js = (JavascriptExecutor) driver;
+            js.executeScript("arguments[0].scrollIntoView({block:'center'});", submitByPrefix);
+            // DemoQA's <footer> can still overlap #submit on shorter viewports; fall back to JS click if needed
+            try {
+                submitByPrefix.click();
+            } catch (org.openqa.selenium.ElementClickInterceptedException e) {
+                js.executeScript("arguments[0].click();", submitByPrefix);
+            }
 
             WebElement outputName = wait.until(
                     ExpectedConditions.visibilityOfElementLocated(By.cssSelector("div#output p#name")));

@@ -27,28 +27,30 @@ import static org.hamcrest.Matchers.notNullValue;
 public class HybridApiUiLoginTest extends BaseApiTest {
 
     private String provisionedUserId;
+    private UserCredentials provisionedCreds;
     private String authToken;
 
     @Test(description = "Stage 1: API provision user + token; Stage 2: Selenium LoginPage verification")
     public void loginWithApiProvisionedUser() {
         String username = "qa_hybrid_" + System.currentTimeMillis();
         String password = "Demo@1234";
-        UserCredentials creds = new UserCredentials(username, password);
+        provisionedCreds = new UserCredentials(username, password);
 
         // Stage 1: Provision fresh account via API (<300ms)
         provisionedUserId = given()
                 .spec(reqSpec)
-                .body(creds)
+                .body(provisionedCreds)
         .when()
                 .post("/Account/v1/User")
         .then()
                 .statusCode(201)
+                .body("userID", notNullValue())
                 .extract()
                 .path("userID");
 
         authToken = given()
                 .spec(reqSpec)
-                .body(creds)
+                .body(provisionedCreds)
         .when()
                 .post("/Account/v1/GenerateToken")
         .then()
@@ -79,15 +81,37 @@ public class HybridApiUiLoginTest extends BaseApiTest {
         try {
             DriverFactory.quitDriver();
         } finally {
-            if (provisionedUserId != null && authToken != null) {
-                given()
-                        .spec(reqSpec)
-                        .auth().oauth2(authToken)
-                .when()
-                        .delete("/Account/v1/User/{uuid}", provisionedUserId)
-                .then()
-                        .statusCode(anyOf(is(200), is(204)));
+            try {
+                if (provisionedUserId != null && authToken != null && provisionedCreds != null) {
+                    // DemoQA UI login calls /GenerateToken internally, invalidating the Stage 1 Bearer token.
+                    String freshToken = given()
+                            .spec(reqSpec)
+                            .body(provisionedCreds)
+                    .when()
+                            .post("/Account/v1/GenerateToken")
+                    .then()
+                            .statusCode(200)
+                            .body("status", equalTo("Success"))
+                            .body("token", notNullValue())
+                            .extract()
+                            .path("token");
+
+                    given()
+                            .spec(reqSpec)
+                            .auth().oauth2(freshToken)
+                    .when()
+                            .delete("/Account/v1/User/{uuid}", provisionedUserId)
+                    .then()
+                            .statusCode(anyOf(is(200), is(204)));
+                } else if (provisionedUserId != null) {
+                    System.err.println(
+                            "[WARN] User " + provisionedUserId
+                                    + " was created but token generation failed; potential orphan account."
+                    );
+                }
+            } finally {
                 provisionedUserId = null;
+                provisionedCreds = null;
                 authToken = null;
             }
         }

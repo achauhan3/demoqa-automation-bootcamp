@@ -5,7 +5,10 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.time.Duration;
 import java.util.List;
 
 /**
@@ -19,6 +22,7 @@ public class BasicLocatorsDemo {
 
     public static void main(String[] args) {
         WebDriver driver = new ChromeDriver();
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         String baseUrl = ConfigReader.get("base.url");
 
         try {
@@ -31,9 +35,10 @@ public class BasicLocatorsDemo {
             //          because they change across re-renders or deployments.
             // -----------------------------------------------------------------
             driver.get(baseUrl + "/text-box");
-            WebElement fullName = driver.findElement(By.id("userName"));
+            WebElement fullName = wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(By.id("userName")));
             fullName.sendKeys("Aarav Sharma");
-            System.out.println("By.id('userName') placeholder -> " + fullName.getAttribute("placeholder"));
+            System.out.println("By.id('userName') placeholder -> " + fullName.getDomAttribute("placeholder"));
 
             // -----------------------------------------------------------------
             // 2. By.className (Single class token only — never pass spaces!)
@@ -48,6 +53,7 @@ public class BasicLocatorsDemo {
             // On /radio-button, Yes / Impressive / No inputs all share name="like".
             // -----------------------------------------------------------------
             driver.get(baseUrl + "/radio-button");
+            wait.until(ExpectedConditions.presenceOfElementLocated(By.name("like")));
             List<WebElement> radioOptions = driver.findElements(By.name("like"));
             System.out.println("By.name('like') count -> " + radioOptions.size());
 
@@ -55,8 +61,9 @@ public class BasicLocatorsDemo {
             // 4. By.linkText & 5. By.partialLinkText (Strictly for <a> anchor tags)
             // -----------------------------------------------------------------
             driver.get(baseUrl + "/links");
-            WebElement homeLink = driver.findElement(By.linkText("Home"));
-            System.out.println("By.linkText('Home') href -> " + homeLink.getAttribute("href"));
+            WebElement homeLink = wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(By.linkText("Home")));
+            System.out.println("By.linkText('Home') href -> " + homeLink.getDomAttribute("href"));
 
             WebElement noContentLink = driver.findElement(By.partialLinkText("Content"));
             System.out.println("By.partialLinkText('Content') text -> " + noContentLink.getText());

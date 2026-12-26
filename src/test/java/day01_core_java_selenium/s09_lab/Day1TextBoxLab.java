@@ -28,11 +28,15 @@ public class Day1TextBoxLab {
             driver.manage().window().maximize();
             driver.get(ConfigReader.get("base.url") + "/text-box");
 
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
             // 1. Load test data (includes permanentAddr)
             Map<String, String> user = TestDataHelper.getTextBoxUser();
+            String expectedName = user.get("name");
 
             // 2. Complete all 4 form fields
-            driver.findElement(By.id("userName")).sendKeys(user.get("name"));
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("userName")))
+                    .sendKeys(expectedName);
             driver.findElement(By.id("userEmail")).sendKeys(user.get("email"));
             driver.findElement(By.id("currentAddress")).sendKeys(user.get("currentAddr"));
             driver.findElement(By.id("permanentAddress")).sendKeys(user.get("permanentAddr"));
@@ -44,7 +48,6 @@ public class Day1TextBoxLab {
             submit.click();
 
             // 3. Wait for #output container and print #name and #email
-            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
             WebElement outputElement = wait.until(
                     ExpectedConditions.visibilityOfElementLocated(By.id("output")));
 
@@ -56,11 +59,11 @@ public class Day1TextBoxLab {
             System.out.println("Output #email : " + outputEmail);
 
             // 4. Challenge verification: confirm expected name is present and log PASS/FAIL
-            if (output.contains("Aarav Sharma")) {
-                System.out.println("TEST STATUS: PASS — Output contains \"Aarav Sharma\"");
+            if (output.contains(expectedName)) {
+                System.out.println("TEST STATUS: PASS — Output contains \"" + expectedName + "\"");
             } else {
-                System.err.println("TEST STATUS: FAIL — Expected \"Aarav Sharma\" in output:\n" + output);
-                throw new AssertionError("Expected output to contain 'Aarav Sharma', but got: " + output);
+                System.err.println("TEST STATUS: FAIL — Expected \"" + expectedName + "\" in output:\n" + output);
+                throw new AssertionError("Expected output to contain '" + expectedName + "', but got: " + output);
             }
         } finally {
             driver.quit();

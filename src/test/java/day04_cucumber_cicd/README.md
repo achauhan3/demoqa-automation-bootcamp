@@ -94,6 +94,11 @@ mvn test -Dtest=TestRunner -Dheadless=true -Ddataproviderthreadcount=2
   start target/cucumber-report.html
   ```
 
+### Jenkins Pipeline Notes
+
+- In `Jenkinsfile`, the tool labels `'Maven-3.9'` and `'JDK-17'` must exactly match the names configured under **Manage Jenkins → Tools**.
+- `pom.xml` wires `-Ddataproviderthreadcount=2` cleanly via Surefire's `<properties>` block (backed by `<dataproviderthreadcount>2</dataproviderthreadcount>`), so parallel thread count defaults to `2` and can still be overridden on the CLI without locking `<suiteXmlFiles>`.
+
 ---
 
 ## Instructor Teaching Tips & Common Traps

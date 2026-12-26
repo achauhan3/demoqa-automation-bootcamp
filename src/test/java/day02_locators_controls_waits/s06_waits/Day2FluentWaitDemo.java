@@ -3,6 +3,7 @@ package day02_locators_controls_waits.s06_waits;
 import java.time.Duration;
 import org.openqa.selenium.By;
 import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -27,14 +28,15 @@ public class Day2FluentWaitDemo {
         WebDriver driver = new ChromeDriver();
         try {
             driver.manage().window().maximize();
-            long start = System.currentTimeMillis();
             driver.get(URL);
+            long start = System.currentTimeMillis();
 
-            // Custom polling every 250ms up to 10s, ignoring NoSuchElementException
+            // Custom polling every 250ms up to 10s, ignoring transient DOM exceptions
             Wait<WebDriver> wait = new FluentWait<>(driver)
                     .withTimeout(Duration.ofSeconds(10))
                     .pollingEvery(Duration.ofMillis(250))
-                    .ignoring(NoSuchElementException.class);
+                    .ignoring(NoSuchElementException.class)
+                    .ignoring(StaleElementReferenceException.class);
 
             WebElement visibleBtn = wait.until(d -> {
                 WebElement el = d.findElement(By.id("visibleAfter"));

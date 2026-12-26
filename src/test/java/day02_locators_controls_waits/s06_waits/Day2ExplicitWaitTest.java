@@ -26,8 +26,8 @@ public class Day2ExplicitWaitTest {
         WebDriver driver = new ChromeDriver();
         try {
             driver.manage().window().maximize();
-            long start = System.currentTimeMillis();
             driver.get(URL);
+            long start = System.currentTimeMillis();
 
             WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
 

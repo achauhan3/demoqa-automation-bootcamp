@@ -60,8 +60,10 @@ public class AuthPatternsDemoTest {
 
     @Test(description = "Configure Preemptive Basic Auth to send credentials on initial request")
     public void configurePreemptiveBasicAuth() {
-        String user = System.getenv().getOrDefault("BASIC_AUTH_USER", "demoUser");
-        String pass = System.getenv().getOrDefault("BASIC_AUTH_PASS", "demoPass");
+        String envUser = System.getenv("BASIC_AUTH_USER");
+        String user = (envUser != null && !envUser.isBlank()) ? envUser : "demoUser";
+        String envPass = System.getenv("BASIC_AUTH_PASS");
+        String pass = (envPass != null && !envPass.isBlank()) ? envPass : "demoPass";
 
         // Preemptive Basic sends "Authorization: Basic <base64>" immediately (avoids 401 challenge)
         RequestSpecification basicAuthSpec = new RequestSpecBuilder()
@@ -87,13 +89,13 @@ public class AuthPatternsDemoTest {
                 ? envApiKey
                 : ConfigReader.get("api.key");
 
+        Assert.assertNotNull(apiKey, "API key must be provided via env var or config.properties");
         RequestSpecification apiKeySpec = new RequestSpecBuilder()
                 .setBaseUri(ConfigReader.get("base.url"))
                 .addHeader("X-API-Key", apiKey)
                 .build();
 
         QueryableRequestSpecification queried = SpecificationQuerier.query(apiKeySpec);
-        Assert.assertNotNull(apiKey, "API key must be provided via env var or config.properties");
         Assert.assertEquals(queried.getHeaders().getValue("X-API-Key"), apiKey);
     }
 }

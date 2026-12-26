@@ -23,10 +23,19 @@ public final class DriverFactory {
     }
 
     /**
-     * Initializes a new {@link ChromeDriver} for the current thread.
+     * Initializes a new Chrome-only {@link ChromeDriver} for the current thread.
      * Supports headless mode via {@code -Dheadless=true}.
+     *
+     * <p>Note: This bootcamp factory intentionally creates Chrome sessions only
+     * (while {@code config.properties} keeps {@code browser=chrome} for the Day 1
+     * {@code ConfigReaderDemo}). If a driver already exists on the current thread,
+     * it is cleanly quit first to prevent orphaned browser processes.</p>
      */
     public static void initDriver() {
+        if (getDriver() != null) {
+            quitDriver();
+        }
+
         boolean headless = Boolean.parseBoolean(System.getProperty("headless", "false"));
         ChromeOptions options = new ChromeOptions();
 

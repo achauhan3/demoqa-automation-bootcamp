@@ -29,6 +29,7 @@ public class BookStoreAssertionTest extends BaseApiTest {
                 .contentType(ContentType.JSON)
                 // Strict classroom target is 3000L ms; relaxed to 5000L ms buffer for public demoqa.com latency.
                 .time(lessThan(5000L))
+                .body("books.size()", greaterThan(0))
                 .body("books.title", hasItem("Git Pocket Guide"))
                 .body("books.pages", everyItem(greaterThan(0)));
     }

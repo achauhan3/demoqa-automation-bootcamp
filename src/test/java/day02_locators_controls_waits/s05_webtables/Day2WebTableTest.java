@@ -6,7 +6,6 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 /**
@@ -14,9 +13,9 @@ import org.openqa.selenium.support.ui.WebDriverWait;
  * Slide: #27
  * DemoQA URL: https://demoqa.com/webtables
  *
- * DemoQA renders its table with React-Table divs instead of HTML &lt;table&gt;/&lt;tr&gt;/&lt;td&gt;:
- * rows use {@code div.rt-tr-group} and individual cells use {@code div.rt-td}.
- * Empty placeholder rows exist in the grid, so always filter with {@code !text.isEmpty()}.
+ * DemoQA now renders its web table as standard HTML &lt;table&gt;/&lt;tbody&gt;/&lt;tr&gt;/&lt;td&gt;
+ * (older DemoQA versions used React-Table {@code div.rt-tr-group} / {@code div.rt-td}).
+ * Filtering with {@code !text.isEmpty()} keeps traversal safe if placeholder rows are present.
  */
 public class Day2WebTableTest {
 
@@ -29,16 +28,21 @@ public class Day2WebTableTest {
             driver.get(URL);
 
             WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-            wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("div.rt-tr-group")));
+            wait.until(d -> d.findElements(By.cssSelector("table tbody tr"))
+                    .stream()
+                    .anyMatch(r -> !r.getText().trim().isEmpty()));
 
-            List<WebElement> rows = driver.findElements(By.cssSelector("div.rt-tr-group"));
+            String targetName = "Cierra";
+            boolean found = false;
+            List<WebElement> rows = driver.findElements(By.cssSelector("table tbody tr"));
             for (WebElement row : rows) {
                 String text = row.getText().trim();
-                // Skip empty placeholder rows rendered by React-Table
-                if (!text.isEmpty() && text.contains("Cierra")) {
+                // Skip empty placeholder rows if present
+                if (!text.isEmpty() && text.contains(targetName)) {
+                    found = true;
                     System.out.println("Found row: " + text.replace("\n", " | "));
 
-                    List<WebElement> cells = row.findElements(By.cssSelector("div.rt-td"));
+                    List<WebElement> cells = row.findElements(By.cssSelector("td"));
                     for (int i = 0; i < cells.size(); i++) {
                         String cellText = cells.get(i).getText().trim();
                         if (!cellText.isEmpty()) {
@@ -46,6 +50,9 @@ public class Day2WebTableTest {
                         }
                     }
                 }
+            }
+            if (!found) {
+                System.out.println("No row found containing: " + targetName);
             }
         } finally {
             driver.quit();

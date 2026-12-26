@@ -33,9 +33,11 @@ Suite XML: [`src/test/resources/testng-day5-api.xml`](../../resources/testng-day
 | **Invalid Password** | `POST /Account/v1/User` returns HTTP `400` with JSON error code `1300`. |
 | **Duplicate Username** | `POST /Account/v1/User` returns HTTP `406` (`"User exists!"`). Always append `System.currentTimeMillis()`. |
 | **`userID` vs `userId` Casing** | `POST /Account/v1/User` returns **`userID`** (uppercase `ID`). `POST /BookStore/v1/Books` and `DELETE /BookStore/v1/Book` expect **`userId`** (lowercase `d`). |
+| **`userName` vs `username` Casing** | `POST /Account/v1/User` and `/GenerateToken` requests expect **`userName`** (camelCase). `POST /Account/v1/User` returns **`username`** (all-lowercase). |
 | **`/Books` vs `/Book` Path** | Add uses **`POST /BookStore/v1/Books`** (**plural**) → `201`. Remove uses **`DELETE /BookStore/v1/Book`** (**singular**) → `204`. |
 | **`/GenerateToken` Trap** | **ALWAYS returns HTTP `200`**, even on wrong password (with `status: "Failed"` and `token: null`). Always assert both `status == "Success"` and `token != null`. |
 | **Bearer Auth Required** | `GET /Account/v1/User/{UUID}` and `DELETE /Account/v1/User/{UUID}` require `.auth().oauth2(token)` (otherwise `401 Unauthorized`). Delete may return `200` or `204`. |
+| **UI Login Rotates API Token** | Logging in through `https://demoqa.com/login` triggers `/Account/v1/GenerateToken` inside the frontend, **invalidating your earlier API Bearer token** (causing `401` on teardown `DELETE`). Re-call `POST /Account/v1/GenerateToken` right before cleanup in hybrid tests. |
 
 ## Live Demo Commands
 
@@ -45,7 +47,7 @@ Run the full browser-free Day 5 API suite:
 mvn test -Papi-suite
 ```
 
-Run individual API test classes:
+Run individual API test classes *(either simple class name or fully qualified class name works in Surefire 3.5.2)*:
 
 ```bash
 mvn test -Dtest=Day5BooksApiTest
@@ -53,6 +55,12 @@ mvn test -Dtest=AccountAuthTest
 mvn test -Dtest=BookStoreChainingTest
 mvn test -Dtest=AuthPatternsDemoTest
 mvn test -Dtest=BookStoreAssertionTest
+```
+
+Example using FQCN:
+
+```bash
+mvn test -Dtest=day05_restassured_hybrid.s03_pojo_auth.AccountAuthTest
 ```
 
 Run Hybrid UI + API tests (launches Chrome; add `-Dheadless=true` for CI):
@@ -75,5 +83,5 @@ mvn test -Dtest=Day5HybridLabTest -Dheadless=true
 2. **Demonstrate the `/GenerateToken` trap (Slide 68):** Briefly pass a wrong password during live demo to show HTTP `200` with `token: null`, proving why asserting status codes alone is insufficient.
 3. **Explain SLA buffer (Slide 71):** Point out why `BookStoreAssertionTest` uses `lessThan(5000L)` instead of the strict `3000L` target — public `demoqa.com` latency spikes during group classroom runs.
 4. **Keep secrets out of Git (Slide 70):** Walk through `AuthPatternsDemoTest` reading `System.getenv(...)` first with safe fallbacks for offline execution.
-5. **Show zero-orphan cleanup (Slides 68–73):** Always wrap user cleanup in `@AfterClass` / `@AfterMethod(alwaysRun = true)` or `finally` so failed assertions never leave stale accounts behind.
+5. **Show zero-orphan cleanup (Slides 68–73):** Always wrap user cleanup in `@AfterMethod(alwaysRun = true)` so failed assertions never leave stale accounts behind.
 6. **Watch the clock on the Lab (Slide 73):** Have students verify Step 1–3 via API first before adding the bonus Selenium Profile UI verification.

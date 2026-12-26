@@ -53,7 +53,9 @@ public class ExceptionHandlingDemo {
 
             // 3. ElementClickInterceptedException: floating footer ad or sticky header blocks click
             driver.get(baseUrl + "/text-box");
-            WebElement submitBtn = driver.findElement(By.id("submit"));
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            WebElement submitBtn = wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(By.id("submit")));
             try {
                 submitBtn.click();
                 System.out.println("[INFO] #submit clicked directly (no ad overlay at this viewport size).");

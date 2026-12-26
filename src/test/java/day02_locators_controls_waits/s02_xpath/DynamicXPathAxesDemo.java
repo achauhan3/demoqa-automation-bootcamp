@@ -35,23 +35,28 @@ public class DynamicXPathAxesDemo {
             WebElement fullNameInput = wait.until(ExpectedConditions.visibilityOfElementLocated(
                     By.xpath("//label[text()='Full Name']/parent::div/following-sibling::div/input")));
             fullNameInput.sendKeys("Grace Hopper");
-            System.out.println("Located input via following-sibling id: " + fullNameInput.getAttribute("id"));
+            System.out.println("Located input via following-sibling id: " + fullNameInput.getDomAttribute("id"));
 
-            // 2. Attribute contains(): partial attribute match
+            // 2. Attribute contains(): partial attribute match (DemoQA placeholder is "name@example.com")
             WebElement emailInput = driver.findElement(
-                    By.xpath("//input[contains(@placeholder, 'Email')]"));
+                    By.xpath("//input[contains(@placeholder, 'example')]"));
             emailInput.sendKeys("grace@demoqa.com");
 
             // 3. Axis: ancestor:: (navigate upward from input to enclosing form)
             WebElement enclosingForm = driver.findElement(
                     By.xpath("//input[@id='userName']/ancestor::form"));
-            System.out.println("Enclosing form id: " + enclosingForm.getAttribute("id"));
+            System.out.println("Enclosing form id: " + enclosingForm.getDomAttribute("id"));
 
             // 4. Exact text() match for the Submit button
             WebElement submitButton = driver.findElement(By.xpath("//button[text()='Submit']"));
-            ((JavascriptExecutor) driver).executeScript(
-                    "arguments[0].scrollIntoView({block:'center'});", submitButton);
-            submitButton.click();
+            JavascriptExecutor js = (JavascriptExecutor) driver;
+            js.executeScript("arguments[0].scrollIntoView({block:'center'});", submitButton);
+            // DemoQA's <footer> can still overlap #submit on shorter viewports; fall back to JS click if needed
+            try {
+                submitButton.click();
+            } catch (org.openqa.selenium.ElementClickInterceptedException e) {
+                js.executeScript("arguments[0].click();", submitButton);
+            }
 
             WebElement output = wait.until(
                     ExpectedConditions.visibilityOfElementLocated(By.id("output")));

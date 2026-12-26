@@ -8,7 +8,6 @@ import models.AddListOfBooksRequest.IsbnItem;
 import models.UserCredentials;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
@@ -45,28 +44,30 @@ import static org.hamcrest.Matchers.notNullValue;
 public class Day5HybridLabTest extends BaseApiTest {
 
     private String userId;
+    private UserCredentials userCreds;
     private String authToken;
 
     @Test(description = "Lab: API CRUD book seeding + Bearer GET check + Selenium Profile UI verification")
     public void seedBookViaApiAndVerifyInUiProfile() {
         String username = "qa_lab_" + System.currentTimeMillis();
         String password = "Demo@1234";
-        UserCredentials creds = new UserCredentials(username, password);
+        userCreds = new UserCredentials(username, password);
 
         // Step 1: Create fresh user & generate Bearer token
         userId = given()
                 .spec(reqSpec)
-                .body(creds)
+                .body(userCreds)
         .when()
                 .post("/Account/v1/User")
         .then()
                 .statusCode(201)
+                .body("userID", notNullValue())
                 .extract()
                 .path("userID");
 
         authToken = given()
                 .spec(reqSpec)
-                .body(creds)
+                .body(userCreds)
         .when()
                 .post("/Account/v1/GenerateToken")
         .then()
@@ -127,10 +128,12 @@ public class Day5HybridLabTest extends BaseApiTest {
 
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
         wait.until(ExpectedConditions.urlContains("/profile"));
-        WebElement bookLink = wait.until(ExpectedConditions.visibilityOfElementLocated(By.linkText(bookTitle)));
 
         Assert.assertEquals(loginPage.getLoggedInUserName(), username);
-        Assert.assertTrue(bookLink.isDisplayed(), "Expected seeded book '" + bookTitle + "' to appear in Profile UI");
+        Assert.assertNotNull(
+                wait.until(ExpectedConditions.visibilityOfElementLocated(By.linkText(bookTitle))),
+                "Expected seeded book '" + bookTitle + "' to appear in Profile UI"
+        );
     }
 
     @AfterMethod(alwaysRun = true)
@@ -139,15 +142,37 @@ public class Day5HybridLabTest extends BaseApiTest {
         try {
             DriverFactory.quitDriver();
         } finally {
-            if (userId != null && authToken != null) {
-                given()
-                        .spec(reqSpec)
-                        .auth().oauth2(authToken)
-                .when()
-                        .delete("/Account/v1/User/{uuid}", userId)
-                .then()
-                        .statusCode(anyOf(is(200), is(204)));
+            try {
+                if (userId != null && authToken != null && userCreds != null) {
+                    // DemoQA UI login calls /GenerateToken internally, invalidating the Step 1 Bearer token.
+                    String freshToken = given()
+                            .spec(reqSpec)
+                            .body(userCreds)
+                    .when()
+                            .post("/Account/v1/GenerateToken")
+                    .then()
+                            .statusCode(200)
+                            .body("status", equalTo("Success"))
+                            .body("token", notNullValue())
+                            .extract()
+                            .path("token");
+
+                    given()
+                            .spec(reqSpec)
+                            .auth().oauth2(freshToken)
+                    .when()
+                            .delete("/Account/v1/User/{uuid}", userId)
+                    .then()
+                            .statusCode(anyOf(is(200), is(204)));
+                } else if (userId != null) {
+                    System.err.println(
+                            "[WARN] User " + userId
+                                    + " was created but token generation failed; potential orphan account."
+                    );
+                }
+            } finally {
                 userId = null;
+                userCreds = null;
                 authToken = null;
             }
         }

@@ -20,26 +20,28 @@ import pages.TextBoxPage;
  */
 public class TextBoxSteps {
 
-    private final TextBoxPage textBoxPage = new TextBoxPage(DriverFactory.getDriver());
+    private TextBoxPage textBoxPage() {
+        return new TextBoxPage(DriverFactory.getDriver());
+    }
 
     @Given("the user is on the DemoQA text box page")
     public void openTextBoxPage() {
-        textBoxPage.open();
+        textBoxPage().open();
     }
 
     @When("the user fills in {string}, {string}, {string}, and {string}")
     public void fillTextBoxForm(String name, String email, String currentAddr, String permanentAddr) {
-        textBoxPage.fillForm(name, email, currentAddr, permanentAddr);
+        textBoxPage().fillForm(name, email, currentAddr, permanentAddr);
     }
 
     @And("the user submits the text box form")
     public void submitTextBoxForm() {
-        textBoxPage.submit();
+        textBoxPage().submit();
     }
 
     @Then("the text box output name should contain {string}")
     public void verifyOutputName(String expectedName) {
-        String actualName = textBoxPage.getOutputName();
+        String actualName = textBoxPage().getOutputName();
         Assert.assertTrue(
                 actualName.contains(expectedName),
                 "Expected output name to contain [" + expectedName + "] but was [" + actualName + "]"
@@ -48,7 +50,7 @@ public class TextBoxSteps {
 
     @And("the text box output email should contain {string}")
     public void verifyOutputEmail(String expectedEmail) {
-        String actualEmail = textBoxPage.getOutputEmail();
+        String actualEmail = textBoxPage().getOutputEmail();
         Assert.assertTrue(
                 actualEmail.contains(expectedEmail),
                 "Expected output email to contain [" + expectedEmail + "] but was [" + actualEmail + "]"

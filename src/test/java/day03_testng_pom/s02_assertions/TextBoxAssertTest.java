@@ -51,7 +51,8 @@ public class TextBoxAssertTest {
         driver.get(ConfigReader.get("base.url") + "/text-box");
 
         // Hard Assert: stops test immediately if the wrong page loaded.
-        Assert.assertEquals(driver.getTitle(), "DEMOQA", "Unexpected page title on DemoQA");
+        // Note: DemoQA's current HTML <title> is "demosite" (previously "DEMOQA").
+        Assert.assertEquals(driver.getTitle(), "demosite", "Unexpected page title on DemoQA");
 
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("userName"))).sendKeys(name);
         driver.findElement(By.id("userEmail")).sendKeys(email);

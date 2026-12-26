@@ -1,7 +1,9 @@
 package day01_core_java_selenium.s08_navigation;
 
 import config.ConfigReader;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -44,8 +46,11 @@ public class NavigationAndCloseVsQuitDemo {
             wait.until(ExpectedConditions.urlContains("/links"));
             System.out.println("After navigate().forward(): " + driver.getCurrentUrl());
 
+            WebElement homeLinkBefore = wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(By.linkText("Home")));
             driver.navigate().refresh();
-            wait.until(ExpectedConditions.urlContains("/links"));
+            wait.until(ExpectedConditions.stalenessOf(homeLinkBefore));
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.linkText("Home")));
             System.out.println("After navigate().refresh(): " + driver.getCurrentUrl());
 
             System.out.println("Open window handles count : " + driver.getWindowHandles().size());

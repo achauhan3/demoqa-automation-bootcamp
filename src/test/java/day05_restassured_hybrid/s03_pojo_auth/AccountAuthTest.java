@@ -2,7 +2,7 @@ package day05_restassured_hybrid.s03_pojo_auth;
 
 import day05_restassured_hybrid.s02_request_spec.BaseApiTest;
 import models.UserCredentials;
-import org.testng.annotations.AfterClass;
+import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
 
 import static io.restassured.RestAssured.given;
@@ -62,16 +62,24 @@ public class AccountAuthTest extends BaseApiTest {
                 .path("token");
     }
 
-    @AfterClass(alwaysRun = true)
+    @AfterMethod(alwaysRun = true)
     public void cleanupUser() {
-        if (createdUserId != null && authToken != null) {
-            given()
-                    .spec(reqSpec)
-                    .auth().oauth2(authToken)
-            .when()
-                    .delete("/Account/v1/User/{uuid}", createdUserId)
-            .then()
-                    .statusCode(anyOf(is(200), is(204)));
+        try {
+            if (createdUserId != null && authToken != null) {
+                given()
+                        .spec(reqSpec)
+                        .auth().oauth2(authToken)
+                .when()
+                        .delete("/Account/v1/User/{uuid}", createdUserId)
+                .then()
+                        .statusCode(anyOf(is(200), is(204)));
+            } else if (createdUserId != null) {
+                System.err.println(
+                        "[WARN] User " + createdUserId
+                                + " was created but token generation failed; potential orphan account."
+                );
+            }
+        } finally {
             createdUserId = null;
             authToken = null;
         }

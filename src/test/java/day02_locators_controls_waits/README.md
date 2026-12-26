@@ -44,6 +44,9 @@ Runnable **Java 17 + Selenium 4.27.0** classroom demos covering CSS selectors, d
 ```bash
 # Compile all demo classes (validates Java 17 syntax)
 mvn test-compile
+
+# Run any Day 2 demo via Maven CLI (quoted for Windows PowerShell)
+mvn org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.classpathScope=test" "-Dexec.mainClass=day02_locators_controls_waits.s06_waits.Day2ExplicitWaitTest"
 ```
 
 Run any class directly from IntelliJ IDEA / Eclipse via its green **Run** icon on `main(String[] args)`.
