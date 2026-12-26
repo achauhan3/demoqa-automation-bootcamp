@@ -1,0 +1,14 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+  Day 3 | Slides 42 & 49 | Parallel Execution with TestNG XML
+  Run via: mvn test -Ptestng-suite
+  Headless: mvn test -Ptestng-suite -Dheadless=true
+-->
+<suite name="DemoQA Suite" parallel="methods" thread-count="2">
+  <test name="Regression">
+    <classes>
+      <class name="day03_testng_pom.s04_pom.Day3LoginTest"/>
+      <class name="day03_testng_pom.s06_lab.Day3TextBoxTest"/>
+    </classes>
+  </test>
+</suite>

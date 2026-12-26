@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+  Day 5 — RestAssured API Suite (Slides 62–71)
+  Run via: mvn test -Papi-suite
+
+  Hybrid UI+API tests (s07_hybrid & s08_lab) launch Chrome and are intentionally
+  excluded from this fast browser-free API suite. Run them individually with:
+    mvn test -Dtest=HybridApiUiLoginTest
+    mvn test -Dtest=Day5HybridLabTest
+-->
+<suite name="Day 5 RestAssured API Suite" verbose="1">
+    <test name="BookStore and Account API Tests">
+        <classes>
+            <class name="day05_restassured_hybrid.s01_get_books.Day5BooksApiTest"/>
+            <class name="day05_restassured_hybrid.s03_pojo_auth.AccountAuthTest"/>
+            <class name="day05_restassured_hybrid.s04_chaining.BookStoreChainingTest"/>
+            <class name="day05_restassured_hybrid.s05_auth_patterns.AuthPatternsDemoTest"/>
+            <class name="day05_restassured_hybrid.s06_assertions.BookStoreAssertionTest"/>
+        </classes>
+    </test>
+</suite>
