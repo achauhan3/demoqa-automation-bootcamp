@@ -26,5 +26,3 @@ screenshots/
 Thumbs.db
 desktop.ini
 
-# Local reference decks (kept local, not pushed to demo repo)
-reference/
