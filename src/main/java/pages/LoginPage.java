@@ -29,6 +29,8 @@ public class LoginPage extends BasePage {
     /** Navigates to the DemoQA Login page using {@code base.url} from config.properties. */
     public void open() {
         driver.get(ConfigReader.get("base.url") + "/login");
+        System.out.println("Navigated to DemoQA Login page: ");
+        System.out.println("some random text");
     }
 
     /** Enters credentials and clicks the Login button. */
