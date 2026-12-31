@@ -104,6 +104,10 @@
               <name>dataproviderthreadcount</name>
               <value>${dataproviderthreadcount}</value>
             </property>
+            <property>
+              <name>listener</name>
+              <value>logging.TestLoggingListener</value>
+            </property>
           </properties>
         </configuration>
       </plugin>

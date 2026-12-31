@@ -10,6 +10,9 @@
     mvn test -Dtest=Day5HybridLabTest
 -->
 <suite name="Day 5 RestAssured API Suite" verbose="1">
+    <listeners>
+        <listener class-name="logging.TestLoggingListener"/>
+    </listeners>
     <test name="BookStore and Account API Tests">
         <classes>
             <class name="day05_restassured_hybrid.s01_get_books.Day5BooksApiTest"/>

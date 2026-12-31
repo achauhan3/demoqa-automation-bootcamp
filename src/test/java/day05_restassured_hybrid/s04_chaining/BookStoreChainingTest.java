@@ -119,10 +119,8 @@ public class BookStoreChainingTest extends BaseApiTest {
                 .then()
                         .statusCode(anyOf(is(200), is(204)));
             } else if (tempUserId != null) {
-                System.err.println(
-                        "[WARN] User " + tempUserId
-                                + " was created but token generation failed; potential orphan account."
-                );
+                log.warn("User {} was created but token generation failed; potential orphan account.",
+                        tempUserId);
             }
         } finally {
             tempUserId = null;

@@ -111,9 +111,10 @@ mvn test -Dtest=day05_restassured_hybrid.s07_hybrid.HybridApiUiLoginTest
 mvn test -Dtest=day05_restassured_hybrid.s08_lab.Day5HybridLabTest
 ```
 
-### Viewing Reports
-- **TestNG HTML report:** `target/surefire-reports/emailable-report.html` (or `index.html`)
-- **Cucumber HTML report:** `target/cucumber-report.html`
+### Viewing Reports & Execution Logs
+- **TestNG HTML report:** `target/surefire-reports/emailable-report.html` (or `index.html` → **Reporter Output**) — includes formatted, color-coded **Execution Logs** per test method (via `logging.TestLoggingListener`) with timestamps, levels, threads, UI/API steps, expected/actual values, and stack traces on failure.
+- **Cucumber HTML report:** `target/cucumber-report.html` — expand any scenario to view its embedded **Execution Logs** (`text/plain`) plus **Failure Screenshot** (`image/png`) on failed scenarios.
+- **Rolling log file:** `target/logs/automation.log` (10 MB rollover, UTF-8, masks passwords and `Authorization` headers).
 - **Screenshots:** `target/screenshots/`
 
 > **Windows:** `start target/cucumber-report.html` · **macOS:** `open target/cucumber-report.html` · **Linux:** `xdg-open target/cucumber-report.html`

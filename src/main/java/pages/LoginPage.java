@@ -28,11 +28,14 @@ public class LoginPage extends BasePage {
 
     /** Navigates to the DemoQA Login page using {@code base.url} from config.properties. */
     public void open() {
-        driver.get(ConfigReader.get("base.url") + "/login");
+        String url = ConfigReader.get("base.url") + "/login";
+        log.info("Opening LoginPage: {}", url);
+        driver.get(url);
     }
 
     /** Enters credentials and clicks the Login button. */
     public void loginAs(String user, String pass) {
+        log.info("Submitting login for user='{}' (password masked)", user);
         typeText(userNameInput, user);
         typeText(passwordInput, pass);
         scrollAndClick(loginButton);
@@ -40,11 +43,15 @@ public class LoginPage extends BasePage {
 
     /** Explicitly waits for the error banner ({@code #name}) and returns its text. */
     public String getErrorText() {
-        return wait.until(ExpectedConditions.visibilityOfElementLocated(errorMessage)).getText();
+        String text = wait.until(ExpectedConditions.visibilityOfElementLocated(errorMessage)).getText();
+        log.info("Read login error banner: '{}'", text);
+        return text;
     }
 
     /** Explicitly waits for the profile username ({@code #userName-value}) and returns its text. */
     public String getLoggedInUserName() {
-        return wait.until(ExpectedConditions.visibilityOfElementLocated(loggedInUserValue)).getText();
+        String user = wait.until(ExpectedConditions.visibilityOfElementLocated(loggedInUserValue)).getText();
+        log.info("Read logged-in profile username: '{}'", user);
+        return user;
     }
 }

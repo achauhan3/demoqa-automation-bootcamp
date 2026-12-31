@@ -7,31 +7,31 @@ import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 /**
- * Day 2 | Topic: Browser Contexts | Sub-topic: Handling JavaScript Alerts
+ * Day 2 | Topic: Browser Contexts &amp; Interactions
+ * Sub-topic: Handling JavaScript Alerts &amp; Actions API
  * Slide: #31
- * DemoQA URL: https://demoqa.com/alerts
+ * DemoQA URLs: https://demoqa.com/alerts, https://demoqa.com/droppable, https://demoqa.com/buttons
  *
- * JavaScript alerts freeze browser execution until handled via Selenium's Alert API.
- * Always watch out for DemoQA's exact button ID typo: {@code #promtButton} (missing second 'p').
- * Always wait with {@code ExpectedConditions.alertIsPresent()} for delayed alerts such as
- * {@code #timerAlertButton} (which fires after 5 seconds).
+ * <p>Uses explicit {@link WebDriverWait} and {@link ExpectedConditions} everywhere (zero {@code Thread.sleep()}).
+ * Watch out for DemoQA's exact button ID typo: {@code #promtButton}.</p>
  */
 public class Day2AlertsTest {
 
-    private static final String URL = "https://demoqa.com/alerts";
+    private static final String ALERTS_URL = "https://demoqa.com/alerts";
 
     public static void main(String[] args) {
         WebDriver driver = new ChromeDriver();
         try {
             driver.manage().window().maximize();
-            driver.get(URL);
-
             WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
             JavascriptExecutor js = (JavascriptExecutor) driver;
+
+            driver.get(ALERTS_URL);
 
             // --- Part 1: Prompt alert (#promtButton — exact DemoQA typo!) ---
             WebElement promptButton = wait.until(
@@ -42,20 +42,39 @@ public class Day2AlertsTest {
             Alert promptAlert = wait.until(ExpectedConditions.alertIsPresent());
             System.out.println("Prompt alert text: " + promptAlert.getText());
             promptAlert.sendKeys("Automation Student");
-            promptAlert.accept(); // Use dismiss() to click Cancel on prompt/confirm alerts
+            promptAlert.accept();
 
             WebElement promptResult = wait.until(
                     ExpectedConditions.visibilityOfElementLocated(By.id("promptResult")));
             System.out.println("Prompt result: " + promptResult.getText());
 
-            // --- Part 2: Delayed 5-second timer alert (#timerAlertButton) ---
-            WebElement timerAlertButton = driver.findElement(By.id("timerAlertButton"));
-            js.executeScript("arguments[0].scrollIntoView({block:'center'});", timerAlertButton);
-            timerAlertButton.click();
+            // --- Part 2: Delayed 5-second timer alert ---
+            WebElement timerBtn = wait.until(
+                    ExpectedConditions.elementToBeClickable(By.id("timerAlertButton")));
+            js.executeScript("arguments[0].scrollIntoView({block:'center'});", timerBtn);
+            timerBtn.click();
 
             Alert timerAlert = wait.until(ExpectedConditions.alertIsPresent());
             System.out.println("Timer alert text: " + timerAlert.getText());
             timerAlert.accept();
+
+            // --- Part 3: Bonus Actions API (Double & Right Click on /buttons) ---
+            Actions actions = new Actions(driver);
+
+            driver.get("https://demoqa.com/buttons");
+            WebElement doubleBtn = wait.until(ExpectedConditions.elementToBeClickable(By.id("doubleClickBtn")));
+            js.executeScript("arguments[0].scrollIntoView({block:'center'});", doubleBtn);
+            actions.doubleClick(doubleBtn).perform();
+            String dblMsg = wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(By.id("doubleClickMessage"))).getText();
+            System.out.println("Double click message: " + dblMsg);
+
+            WebElement rightBtn = wait.until(ExpectedConditions.elementToBeClickable(By.id("rightClickBtn")));
+            js.executeScript("arguments[0].scrollIntoView({block:'center'});", rightBtn);
+            actions.contextClick(rightBtn).perform();
+            String rightMsg = wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(By.id("rightClickMessage"))).getText();
+            System.out.println("Right click message: " + rightMsg);
         } finally {
             driver.quit();
         }

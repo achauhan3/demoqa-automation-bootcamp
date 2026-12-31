@@ -10,15 +10,17 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 /**
- * Day 2 | Topic: UI Controls | Sub-topic: Radio Buttons & Checkboxes
+ * Day 2 | Topic: UI Controls | Sub-topic: Radio Buttons &amp; Checkboxes
  * Slide: #26
  * DemoQA URLs:
- *   - https://demoqa.com/radio-button
- *   - https://demoqa.com/checkbox
+ * <ul>
+ *   <li>https://demoqa.com/radio-button</li>
+ *   <li>https://demoqa.com/checkbox</li>
+ * </ul>
  *
- * Bootstrap custom styling visually hides the underlying &lt;input&gt; elements behind their
- * &lt;label&gt;. Clicking #yesRadio directly throws ElementClickInterceptedException.
- * Always click the &lt;label&gt;, then verify isSelected() on the underlying &lt;input&gt;.
+ * <p>Bootstrap custom styling visually hides the underlying {@code <input>} elements behind
+ * their {@code <label>}. Always click the {@code <label>}, then verify {@code isSelected()}
+ * and {@code isEnabled()} on the underlying {@code <input>}.</p>
  */
 public class Day2RadioCheckboxTest {
 
@@ -32,21 +34,29 @@ public class Day2RadioCheckboxTest {
             WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
             JavascriptExecutor js = (JavascriptExecutor) driver;
 
-            // --- Part 1: Radio Button ---
+            // --- Part 1: Radio Buttons ---
             driver.get(RADIO_URL);
 
-            // Input #yesRadio is hidden; click its <label> instead
             WebElement yesLabel = wait.until(
                     ExpectedConditions.elementToBeClickable(By.cssSelector("label[for='yesRadio']")));
-            js.executeScript("arguments[0].scrollIntoView({block:'center'});", yesLabel);
-            yesLabel.click();
+            WebElement yesInput = driver.findElement(By.id("yesRadio"));
+            WebElement noInput = driver.findElement(By.id("noRadio"));
 
-            // Verify selection state on the underlying <input>
-            boolean radioSelected = driver.findElement(By.id("yesRadio")).isSelected();
-            System.out.println("Radio #yesRadio selected: " + radioSelected);
+            System.out.println("Radio #yesRadio enabled: " + yesInput.isEnabled());
+            System.out.println("Radio #noRadio enabled (expected false): " + noInput.isEnabled());
 
-            // --- Part 2: Checkbox (DemoQA now uses rc-tree with role="checkbox") ---
-            // (Older DemoQA versions used label[for='tree-node-home'] + #tree-node-home)
+            if (yesInput.isEnabled()) {
+                js.executeScript("arguments[0].scrollIntoView({block:'center'});", yesLabel);
+                yesLabel.click();
+            }
+
+            boolean radioSelected = yesInput.isSelected();
+            System.out.println("Radio #yesRadio selected after click: " + radioSelected);
+            if (!radioSelected) {
+                throw new AssertionError("Expected #yesRadio to be selected after clicking label");
+            }
+
+            // --- Part 2: Checkbox (DemoQA uses rc-tree with role="checkbox") ---
             driver.get(CHECKBOX_URL);
 
             By homeCheckboxLocator = By.cssSelector("span.rc-tree-checkbox[aria-label='Select Home']");
@@ -55,11 +65,13 @@ public class Day2RadioCheckboxTest {
             js.executeScript("arguments[0].scrollIntoView({block:'center'});", homeCheckbox);
             homeCheckbox.click();
 
-            // Verify selection state via aria-checked on the rc-tree checkbox
             String ariaChecked = wait.until(
                     ExpectedConditions.visibilityOfElementLocated(homeCheckboxLocator))
                     .getDomAttribute("aria-checked");
             System.out.println("Checkbox 'Select Home' aria-checked: " + ariaChecked);
+            if (!"true".equals(ariaChecked)) {
+                throw new AssertionError("Expected Select Home aria-checked='true', got: " + ariaChecked);
+            }
         } finally {
             driver.quit();
         }

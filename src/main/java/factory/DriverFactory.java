@@ -3,6 +3,8 @@ package factory;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Day 3 | Topic: TestNG Framework &amp; Page Object Model
@@ -16,6 +18,7 @@ import org.openqa.selenium.chrome.ChromeOptions;
  */
 public final class DriverFactory {
 
+    private static final Logger log = LoggerFactory.getLogger(DriverFactory.class);
     private static final ThreadLocal<WebDriver> tlDriver = new ThreadLocal<>();
 
     private DriverFactory() {
@@ -32,7 +35,11 @@ public final class DriverFactory {
      * it is cleanly quit first to prevent orphaned browser processes.</p>
      */
     public static void initDriver() {
-        if (getDriver() != null) {
+        String threadName = Thread.currentThread().getName();
+
+        if (tlDriver.get() != null) {
+            log.warn("ChromeDriver already initialized on thread [{}]; quitting the existing session before creating a replacement",
+                    threadName);
             quitDriver();
         }
 
@@ -48,11 +55,23 @@ public final class DriverFactory {
             );
         }
 
-        WebDriver driver = new ChromeDriver(options);
-        tlDriver.set(driver);
+        log.info("Starting ChromeDriver on thread [{}] (mode: {})",
+                threadName, headless ? "headless" : "headed");
 
-        if (!headless) {
-            getDriver().manage().window().maximize();
+        try {
+            WebDriver driver = new ChromeDriver(options);
+            tlDriver.set(driver);
+
+            if (!headless) {
+                driver.manage().window().maximize();
+            }
+
+            log.info("ChromeDriver initialized successfully on thread [{}] (mode: {})",
+                    threadName, headless ? "headless" : "headed");
+        } catch (RuntimeException e) {
+            log.error("Failed to initialize ChromeDriver on thread [{}] (mode: {})",
+                    threadName, headless ? "headless" : "headed", e);
+            throw e;
         }
     }
 
@@ -71,8 +90,14 @@ public final class DriverFactory {
     public static void quitDriver() {
         WebDriver driver = tlDriver.get();
         if (driver != null) {
+            String threadName = Thread.currentThread().getName();
+            log.info("Quitting ChromeDriver on thread [{}]", threadName);
             try {
                 driver.quit();
+                log.info("ChromeDriver quit and ThreadLocal cleared on thread [{}]", threadName);
+            } catch (RuntimeException e) {
+                log.error("Failed to quit ChromeDriver cleanly on thread [{}]", threadName, e);
+                throw e;
             } finally {
                 tlDriver.remove();
             }

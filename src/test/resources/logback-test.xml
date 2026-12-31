@@ -1,10 +1,42 @@
 <configuration>
+  <property name="LOG_DIR" value="target/logs"/>
+  <property name="LOG_PATTERN" value="%d{HH:mm:ss.SSS} [%thread] %-5level %logger{24} [%X{test:-main}] - %msg%n"/>
+
+  <!-- 1. Console Output -->
   <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
     <encoder>
-      <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{24} - %msg%n</pattern>
+      <pattern>${LOG_PATTERN}</pattern>
     </encoder>
   </appender>
+
+  <!-- 2. Rolling File Output (uploadable CI artifact) -->
+  <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${LOG_DIR}/automation.log</file>
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+      <fileNamePattern>${LOG_DIR}/automation-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+      <maxFileSize>10MB</maxFileSize>
+      <maxHistory>5</maxHistory>
+      <totalSizeCap>50MB</totalSizeCap>
+    </rollingPolicy>
+    <encoder>
+      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} [%X{test:-main}] - %msg%n</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+  </appender>
+
+  <!-- 3. Thread-Local Buffer for Cucumber & TestNG HTML Reports -->
+  <appender name="HTML_REPORT_BUFFER" class="logging.ThreadBufferAppender">
+    <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{24} - %msg%n</pattern>
+  </appender>
+
+  <!-- Keep noisy library INFO logs tidy while preserving warnings/errors -->
+  <logger name="org.openqa.selenium" level="WARN"/>
+  <logger name="io.netty" level="WARN"/>
+  <logger name="org.apache.http" level="WARN"/>
+
   <root level="INFO">
     <appender-ref ref="STDOUT"/>
+    <appender-ref ref="FILE"/>
+    <appender-ref ref="HTML_REPORT_BUFFER"/>
   </root>
 </configuration>

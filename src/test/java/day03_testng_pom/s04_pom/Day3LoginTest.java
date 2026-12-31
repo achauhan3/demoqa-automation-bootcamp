@@ -1,6 +1,8 @@
 package day03_testng_pom.s04_pom;
 
 import factory.DriverFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.testng.Assert;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
@@ -18,6 +20,8 @@ import pages.LoginPage;
  */
 public class Day3LoginTest {
 
+    private static final Logger log = LoggerFactory.getLogger(Day3LoginTest.class);
+
     @BeforeMethod
     public void setUp() {
         DriverFactory.initDriver();
@@ -29,9 +33,11 @@ public class Day3LoginTest {
         page.open();
         page.loginAs("wrongUser", "WrongPass!");
 
+        String actualError = page.getErrorText();
+        log.info("Asserting error contains 'Invalid username or password' | actual='{}'", actualError);
         Assert.assertTrue(
-                page.getErrorText().contains("Invalid username or password"),
-                "Expected error message for invalid credentials"
+                actualError.contains("Invalid username or password"),
+                "Expected error message for invalid credentials, actual: '" + actualError + "'"
         );
     }
 

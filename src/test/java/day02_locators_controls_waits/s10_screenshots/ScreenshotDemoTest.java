@@ -4,7 +4,9 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -33,6 +35,17 @@ public class ScreenshotDemoTest {
 
             Path savedPath = ScreenshotHelper.capture(driver, "demoqa-step");
             System.out.println("Screenshot saved to: " + savedPath.toAbsolutePath());
+
+            // Scroll to the page footer and capture a second viewport screenshot
+            JavascriptExecutor js = (JavascriptExecutor) driver;
+            WebElement footer = wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(By.cssSelector("footer")));
+            js.executeScript("arguments[0].scrollIntoView({block:'center'});", footer);
+            Path savedPath2 = ScreenshotHelper.capture(driver, "demoqa-step-footer");
+            System.out.println("Screenshot saved to: " + savedPath2.toAbsolutePath());
+
+
+
         } finally {
             driver.quit();
         }

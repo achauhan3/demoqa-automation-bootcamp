@@ -104,10 +104,8 @@ public class HybridApiUiLoginTest extends BaseApiTest {
                     .then()
                             .statusCode(anyOf(is(200), is(204)));
                 } else if (provisionedUserId != null) {
-                    System.err.println(
-                            "[WARN] User " + provisionedUserId
-                                    + " was created but token generation failed; potential orphan account."
-                    );
+                    log.warn("User {} was created but token generation failed; potential orphan account.",
+                            provisionedUserId);
                 }
             } finally {
                 provisionedUserId = null;

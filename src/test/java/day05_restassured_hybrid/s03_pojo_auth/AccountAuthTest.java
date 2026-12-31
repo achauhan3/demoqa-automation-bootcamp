@@ -35,6 +35,7 @@ public class AccountAuthTest extends BaseApiTest {
     public void createUserAndToken() {
         String user = "qa_" + System.currentTimeMillis();
         UserCredentials creds = new UserCredentials(user, "Demo@1234");
+        log.info("Creating temporary DemoQA user '{}'", user);
 
         createdUserId = given()
                 .spec(reqSpec)
@@ -47,6 +48,7 @@ public class AccountAuthTest extends BaseApiTest {
                 .body("username", equalTo(user))
                 .extract()
                 .path("userID");
+        log.info("Created userID={}", createdUserId);
 
         // DemoQA returns HTTP 200 even on bad password (status: "Failed", token: null).
         authToken = given()
@@ -60,12 +62,14 @@ public class AccountAuthTest extends BaseApiTest {
                 .body("token", notNullValue())
                 .extract()
                 .path("token");
+        log.info("Bearer token generated successfully (masked) for userID={}", createdUserId);
     }
 
     @AfterMethod(alwaysRun = true)
     public void cleanupUser() {
         try {
             if (createdUserId != null && authToken != null) {
+                log.info("Cleaning up temporary userID={}", createdUserId);
                 given()
                         .spec(reqSpec)
                         .auth().oauth2(authToken)
@@ -73,11 +77,10 @@ public class AccountAuthTest extends BaseApiTest {
                         .delete("/Account/v1/User/{uuid}", createdUserId)
                 .then()
                         .statusCode(anyOf(is(200), is(204)));
+                log.info("Deleted temporary userID={}", createdUserId);
             } else if (createdUserId != null) {
-                System.err.println(
-                        "[WARN] User " + createdUserId
-                                + " was created but token generation failed; potential orphan account."
-                );
+                log.warn("User {} was created but token generation failed; potential orphan account.",
+                        createdUserId);
             }
         } finally {
             createdUserId = null;

@@ -79,7 +79,13 @@ mvn test -Dtest=TestRunner "-Dcucumber.filter.tags=@smoke and not @wip" -Ddatapr
 mvn test -Dtest=TestRunner -Dheadless=true -Ddataproviderthreadcount=2
 ```
 
-### 5. Open the Generated HTML Report
+### 5. Open the Generated HTML Report & Execution Logs
+
+Each scenario in `target/cucumber-report.html` automatically embeds:
+- **Execution Logs** (`text/plain`) captured per thread via `logging.ThreadBufferAppender` + `logging.ThreadLogBuffer` (timestamps, thread, level, MDC scenario name, step progress, and Page Object actions — passwords masked).
+- **Failure Screenshot** (`image/png`) attached via `OutputType.BYTES` whenever a scenario fails.
+
+Persistent rolling logs are also written to `target/logs/automation.log`.
 
 - **macOS:**
   ```bash

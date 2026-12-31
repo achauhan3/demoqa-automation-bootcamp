@@ -165,10 +165,8 @@ public class Day5HybridLabTest extends BaseApiTest {
                     .then()
                             .statusCode(anyOf(is(200), is(204)));
                 } else if (userId != null) {
-                    System.err.println(
-                            "[WARN] User " + userId
-                                    + " was created but token generation failed; potential orphan account."
-                    );
+                    log.warn("User {} was created but token generation failed; potential orphan account.",
+                            userId);
                 }
             } finally {
                 userId = null;

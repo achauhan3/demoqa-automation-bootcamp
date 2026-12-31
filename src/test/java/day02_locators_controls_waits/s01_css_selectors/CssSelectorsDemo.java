@@ -56,6 +56,13 @@ public class CssSelectorsDemo {
 
             // 6. Substring starts-with (^=): tag[attr^='prefix']
             WebElement submitByPrefix = driver.findElement(By.cssSelector("button[id^='sub']"));
+            if(submitByPrefix.isDisplayed()) {
+                System.out.println("Found submit button by prefix: " + submitByPrefix.getText());
+            }
+            if(submitByPrefix.isEnabled()) {
+                System.out.println("Submit button is enabled and ready to click.");
+            }
+
             JavascriptExecutor js = (JavascriptExecutor) driver;
             js.executeScript("arguments[0].scrollIntoView({block:'center'});", submitByPrefix);
             // DemoQA's <footer> can still overlap #submit on shorter viewports; fall back to JS click if needed

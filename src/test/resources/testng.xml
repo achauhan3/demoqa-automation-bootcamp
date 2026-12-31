@@ -5,6 +5,9 @@
   Headless: mvn test -Ptestng-suite -Dheadless=true
 -->
 <suite name="DemoQA Suite" parallel="methods" thread-count="2">
+  <listeners>
+    <listener class-name="logging.TestLoggingListener"/>
+  </listeners>
   <test name="Regression">
     <classes>
       <class name="day03_testng_pom.s04_pom.Day3LoginTest"/>

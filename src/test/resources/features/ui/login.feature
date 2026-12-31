@@ -1,4 +1,5 @@
 # Day 4 | Code Step 18 | Slide 53 | Target: https://demoqa.com/login
+@smokefeature2
 Feature: DemoQA Book Store Login
 
   @smoke

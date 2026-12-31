@@ -31,11 +31,14 @@ public class TextBoxPage extends BasePage {
 
     /** Navigates to the DemoQA Text Box page using {@code base.url} from config.properties. */
     public void open() {
-        driver.get(ConfigReader.get("base.url") + "/text-box");
+        String url = ConfigReader.get("base.url") + "/text-box";
+        log.info("Opening TextBoxPage: {}", url);
+        driver.get(url);
     }
 
     /** Fills all four fields in the Text Box form without submitting. */
     public void fillForm(String name, String email, String currentAddr, String permanentAddr) {
+        log.info("Filling TextBox form for name='{}', email='{}'", name, email);
         typeText(userNameInput, name);
         typeText(userEmailInput, email);
         typeText(currentAddressInput, currentAddr);
@@ -44,21 +47,28 @@ public class TextBoxPage extends BasePage {
 
     /** Scrolls to and clicks the Submit button safely. */
     public void submit() {
+        log.info("Submitting TextBox form");
         scrollAndClick(submitButton);
     }
 
     /** Explicitly waits for the output container ({@code #output}) and returns its full text. */
     public String getOutputText() {
-        return wait.until(ExpectedConditions.visibilityOfElementLocated(outputBox)).getText();
+        String text = wait.until(ExpectedConditions.visibilityOfElementLocated(outputBox)).getText();
+        log.info("Read TextBox #output block ({} chars)", text.length());
+        return text;
     }
 
     /** Explicitly waits for the rendered name line ({@code #name} inside {@code #output}). */
     public String getOutputName() {
-        return wait.until(ExpectedConditions.visibilityOfElementLocated(outputName)).getText();
+        String text = wait.until(ExpectedConditions.visibilityOfElementLocated(outputName)).getText();
+        log.info("Read TextBox output name: '{}'", text);
+        return text;
     }
 
     /** Explicitly waits for the rendered email line ({@code #email} inside {@code #output}). */
     public String getOutputEmail() {
-        return wait.until(ExpectedConditions.visibilityOfElementLocated(outputEmail)).getText();
+        String text = wait.until(ExpectedConditions.visibilityOfElementLocated(outputEmail)).getText();
+        log.info("Read TextBox output email: '{}'", text);
+        return text;
     }
 }

@@ -10,7 +10,10 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.testng.Assert;
+import org.testng.Reporter;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -30,7 +33,18 @@ import utils.TestDataHelper;
  *       {@link SoftAssert#assertAll()} is called (omitting {@code assertAll()} causes silent false passes!).</li>
  * </ul>
  */
+
+
+// how to run this test: mvn test -Dtest=day03_testng_pom.s02_assertions.TextBoxAssertTest
+    // where to check the reports: target/surefire-reports/index.html
+
+    // I am not able to see the assertion values in the report, but I can see the screenshot of the failed test in the target/screenshots/screenshots folder
+    // what can I do to see the assertion values in the report?
+
+
 public class TextBoxAssertTest {
+
+    private static final Logger log = LoggerFactory.getLogger(TextBoxAssertTest.class);
 
     @BeforeMethod
     public void setUp() {
@@ -48,11 +62,17 @@ public class TextBoxAssertTest {
         String currentAddr = user.get("currentAddr");
         String permanentAddr = user.get("permanentAddr");
 
-        driver.get(ConfigReader.get("base.url") + "/text-box");
+        String url = ConfigReader.get("base.url") + "/text-box";
+        log.info("Opening {}", url);
+        driver.get(url);
 
         // Hard Assert: stops test immediately if the wrong page loaded.
         // Note: DemoQA's current HTML <title> is "demosite" (previously "DEMOQA").
-        Assert.assertEquals(driver.getTitle(), "demosite", "Unexpected page title on DemoQA");
+        String actualTitle = driver.getTitle();
+        log.info("Checking page title | expected='demosite' | actual='{}'", actualTitle);
+        Reporter.log("Verifying page title is 'demosite' (hard assert)...");
+        Assert.assertEquals(actualTitle, "demosite", "Unexpected page title on DemoQA");
+        Reporter.log("Page title verified successfully.");
 
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("userName"))).sendKeys(name);
         driver.findElement(By.id("userEmail")).sendKeys(email);
@@ -70,9 +90,17 @@ public class TextBoxAssertTest {
                 ExpectedConditions.visibilityOfElementLocated(By.cssSelector("#output #email"))).getText();
 
         // Soft Assert: checks ALL fields before failing the test.
+        // Log expected vs actual values so they appear directly in HTML reports & automation.log.
         SoftAssert soft = new SoftAssert();
-        soft.assertTrue(outputName.contains(name), "Name mismatch in output: " + outputName);
-        soft.assertTrue(outputEmail.contains(email), "Email mismatch in output: " + outputEmail);
+        log.info("SoftAssert name | expected contains='{}' | actual='{}'", name, outputName);
+        Reporter.log("Verifying name in output | expected contains='" + name + "' | actual='" + outputName + "'");
+        soft.assertTrue(outputName.contains(name),
+                "Name mismatch — expected to contain '" + name + "', actual: '" + outputName + "'");
+
+        log.info("SoftAssert email | expected contains='{}' | actual='{}'", email, outputEmail);
+        Reporter.log("Verifying email in output | expected contains='" + email + "' | actual='" + outputEmail + "'");
+        soft.assertTrue(outputEmail.contains(email),
+                "Email mismatch — expected to contain '" + email + "', actual: '" + outputEmail + "'");
         soft.assertAll(); // REQUIRED — omitting this hides all collected failures!
     }
 

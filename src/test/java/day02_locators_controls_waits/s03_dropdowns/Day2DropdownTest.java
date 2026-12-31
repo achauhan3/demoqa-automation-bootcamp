@@ -15,13 +15,16 @@ import org.openqa.selenium.support.ui.WebDriverWait;
  * Slide: #25
  * DemoQA URL: https://demoqa.com/select-menu
  *
- * Demonstrates Selenium's Select helper with all three selection strategies:
- * selectByVisibleText, selectByValue, and selectByIndex.
+ * <p>Demonstrates Selenium's {@link Select} helper on both native {@code <select>} elements
+ * present on DemoQA:
+ * <ul>
+ *   <li>Single-select {@code #oldSelectMenu} ({@code selectByVisibleText}, {@code selectByValue}, {@code selectByIndex})</li>
+ *   <li>Multi-select {@code #cars} ({@code isMultiple()}, selecting multiple options)</li>
+ * </ul>
  *
- * IMPORTANT: Selenium's Select class works ONLY on native HTML &lt;select&gt; elements.
- * Modern React/Angular custom dropdowns built with &lt;div&gt; tags throw
- * org.openqa.selenium.support.ui.UnexpectedTagNameException if wrapped in Select;
- * handle those with standard click() + locator sequences instead.
+ * <p>IMPORTANT: Selenium's {@code Select} works ONLY on native HTML {@code <select>} elements.
+ * Modern React/Angular custom dropdowns built with {@code <div>} tags throw
+ * {@code org.openqa.selenium.support.ui.UnexpectedTagNameException}.</p>
  */
 public class Day2DropdownTest {
 
@@ -34,27 +37,48 @@ public class Day2DropdownTest {
             driver.get(URL);
 
             WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-            WebElement dropdown = wait.until(
+            JavascriptExecutor js = (JavascriptExecutor) driver;
+
+            // --- Part 1: Single-select native <select id="oldSelectMenu"> ---
+            WebElement oldSelect = wait.until(
                     ExpectedConditions.visibilityOfElementLocated(By.id("oldSelectMenu")));
+            js.executeScript("arguments[0].scrollIntoView({block:'center'});", oldSelect);
 
-            ((JavascriptExecutor) driver).executeScript(
-                    "arguments[0].scrollIntoView({block:'center'});", dropdown);
+            Select select = new Select(oldSelect);
 
-            Select select = new Select(dropdown);
-
-            // 1. Select by visible label text
             select.selectByVisibleText("Purple");
-            System.out.println("After selectByVisibleText('Purple'): "
-                    + select.getFirstSelectedOption().getText());
+            String first = select.getFirstSelectedOption().getText();
+            System.out.println("After selectByVisibleText('Purple'): " + first);
+            if (!"Purple".equals(first)) {
+                throw new AssertionError("Expected Purple, got: " + first);
+            }
 
-            // 2. Select by HTML option value attribute ("6" corresponds to White on DemoQA)
-            select.selectByValue("6");
-            System.out.println("After selectByValue('6'): "
-                    + select.getFirstSelectedOption().getText());
+            select.selectByValue("6"); // value="6" -> White
+            String second = select.getFirstSelectedOption().getText();
+            System.out.println("After selectByValue('6'): " + second);
+            if (!"White".equals(second)) {
+                throw new AssertionError("Expected White, got: " + second);
+            }
 
-            // 3. Select by 0-based index (index 2 corresponds to Green on DemoQA)
-            select.selectByIndex(2);
-            System.out.println("Selected: " + select.getFirstSelectedOption().getText());
+            select.selectByIndex(2); // index 2 -> Green
+            String third = select.getFirstSelectedOption().getText();
+            System.out.println("Selected: " + third);
+            if (!"Green".equals(third)) {
+                throw new AssertionError("Expected Green, got: " + third);
+            }
+
+            // --- Part 2: Multi-select native <select multiple id="cars"> ---
+            WebElement carsSelect = wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(By.id("cars")));
+            js.executeScript("arguments[0].scrollIntoView({block:'center'});", carsSelect);
+
+            Select multiSelect = new Select(carsSelect);
+            System.out.println("#cars isMultiple: " + multiSelect.isMultiple());
+            if (multiSelect.isMultiple()) {
+                multiSelect.selectByVisibleText("Volvo");
+                multiSelect.selectByVisibleText("Audi");
+                System.out.println("Multi-selected count: " + multiSelect.getAllSelectedOptions().size());
+            }
         } finally {
             driver.quit();
         }

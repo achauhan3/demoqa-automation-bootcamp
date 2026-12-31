@@ -1,6 +1,8 @@
 package day03_testng_pom.s06_lab;
 
 import factory.DriverFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.testng.Assert;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
@@ -19,6 +21,8 @@ import pages.TextBoxPage;
  * {@code Day3LoginTest} when executed via {@code mvn test -Ptestng-suite}.
  */
 public class Day3TextBoxTest {
+
+    private static final Logger log = LoggerFactory.getLogger(Day3TextBoxTest.class);
 
     @BeforeMethod
     public void setUp() {
@@ -40,13 +44,18 @@ public class Day3TextBoxTest {
         page.fillForm(name, email, currentAddr, permanentAddr);
         page.submit();
 
+        String actualName = page.getOutputName();
+        String actualEmail = page.getOutputEmail();
+        log.info("Asserting output | expectedName='{}' actualName='{}' | expectedEmail='{}' actualEmail='{}'",
+                name, actualName, email, actualEmail);
+
         Assert.assertTrue(
-                page.getOutputName().contains(name),
-                "Expected #name output to contain '" + name + "', got: " + page.getOutputName()
+                actualName.contains(name),
+                "Expected #name output to contain '" + name + "', got: " + actualName
         );
         Assert.assertTrue(
-                page.getOutputEmail().contains(email),
-                "Expected #email output to contain '" + email + "', got: " + page.getOutputEmail()
+                actualEmail.contains(email),
+                "Expected #email output to contain '" + email + "', got: " + actualEmail
         );
     }
 

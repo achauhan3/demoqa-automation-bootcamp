@@ -17,7 +17,7 @@ pipeline {
 
     post {
         always {
-            archiveArtifacts artifacts: 'target/cucumber-report.html', allowEmptyArchive: true
+            archiveArtifacts artifacts: 'target/cucumber-report.html, target/surefire-reports/**, target/logs/automation.log', allowEmptyArchive: true
         }
     }
 }

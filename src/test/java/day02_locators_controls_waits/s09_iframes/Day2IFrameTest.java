@@ -36,6 +36,7 @@ public class Day2IFrameTest {
             wait.until(ExpectedConditions.frameToBeAvailableAndSwitchToIt("frame1"));
             WebElement heading1 = wait.until(
                     ExpectedConditions.visibilityOfElementLocated(By.id("sampleHeading")));
+//            driver.switchTo().frame("frame1"); // alternative: switch by ID/name
             System.out.println("Frame 1: " + heading1.getText());
 
             // 2. Return to the top-level document before entering a sibling frame
@@ -45,6 +46,7 @@ public class Day2IFrameTest {
             wait.until(ExpectedConditions.frameToBeAvailableAndSwitchToIt("frame2"));
             WebElement heading2 = wait.until(
                     ExpectedConditions.visibilityOfElementLocated(By.id("sampleHeading")));
+//            driver.switchTo().frame("frame2"); // alternative: switch by ID/name
             System.out.println("Frame 2: " + heading2.getText());
 
             // 4. Reset focus back to top-level document
